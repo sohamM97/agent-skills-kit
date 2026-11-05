@@ -1,6 +1,6 @@
 ---
 name: doc-polish
-description: Restructure a design doc, investigation write-up or analysis so its main point is not buried, and hold its wording to the code-polish skill's language rules. Moves code samples, internal file paths and chains of function names out of the main text into a numbered Notes section, keeps the experiment code that shows how a result was measured, labels each claim as measured, read in the source or estimated, and fixes the layout problems that break rendering (footnote syntax, a table with no blank line after it, letters reused for two things). Use when a doc reads as a wall of code and internal names, after a doc has grown through many rounds of edits, or when the user says a doc "detracts from the point", is "too much", or asks to clean up, restructure or polish a doc.
+description: Restructure a design doc, investigation write-up or analysis so its main point is not buried, and hold its wording to the code-polish skill's language rules. Moves code samples, internal file paths and chains of function names out of the main text into a numbered Notes section, keeps the experiment code that shows how a result was measured, labels each claim as measured, read in the source or estimated, re-reads the code behind every claim the doc makes about code and corrects the doc where they disagree, and fixes the layout problems that break rendering (footnote syntax, a table with no blank line after it, letters reused for two things). Use when a doc reads as a wall of code and internal names, after a doc has grown through many rounds of edits, or when the user says a doc "detracts from the point", is "too much", or asks to clean up, restructure or polish a doc.
 argument-hint: "<path to the doc> [report]"
 ---
 
@@ -87,6 +87,34 @@ A doc that reports what a system does must say how each claim is known.
 - **Never present proposed code as what ran.** If a snippet shows a design that was not
   executed, label it as a proposal, and show the code that ran beside it.
 
+## Check every claim about code against the code
+
+When a doc describes code, re-read that code before keeping the claim, even if the doc was
+written in this session. A sentence written from memory reads as true, and that is the
+problem. Read the code it names, and do not trust the doc's summary of it.
+
+- **Trace each input to where it is set.** A variable named `cached_result` says nothing
+  about where its value comes from. Follow it back to the line that assigns it before saying
+  "the request carries a cached result". The value may come from another service, fetched by an
+  ID the request carried. The doc must name that source.
+- **Check each verb against what the code does.** "Downloads the file", "uploads",
+  "validates", "retries": find the line that does it. If the code reads a file from a shared
+  folder, the doc says "reads", not "downloads".
+- **Open every `file:line` citation** and confirm that the line does what the sentence says.
+  Line numbers drift when the file changes. Put the date or commit next to the citations.
+- **Check conditions and defaults.** "Skipped if X" must match the code's `if`, including
+  which flag controls it and the flag's default value. Check whether a subclass or config
+  overrides that default.
+- **Check counts and lists against the code**, such as "five LLM calls" or "used by every
+  client". Count them in the code again, and do not copy the number from the doc.
+- **When the doc and the code disagree, the code decides what the doc says.** Fix the doc. If
+  the code looks wrong, for example dead branches, a default that contradicts a comment, or a
+  secret written into the source, do not describe it as intended behaviour. Report it to the
+  user as a finding, and do not change the code.
+
+Record what was checked. The report lists each claim that was corrected, with the line of
+code that disproved it.
+
 ## Layout faults that break reading
 
 - **A table needs a blank line after it.** Without one, the next paragraph is drawn as more
@@ -107,14 +135,18 @@ A doc that reports what a system does must say how each claim is known.
 3. **Move each to a note**, or cut it if nothing refers to it. Keep experiment code in place.
 4. **Rewrite the sentence left behind** in plain words, with a link to the note.
 5. **Check the evidence**: every claim labelled, every number traced to a run or marked as
-   estimated, no proposal shown as executed code.
+   estimated, no proposal shown as executed code. If the doc references code, check every
+   claim against that code, as described in "Check every claim about code against the code".
+   Do this on every run, including `report` runs. Never skip it because the doc is recent or
+   because you wrote it.
 6. **Check the layout faults** above, and render the doc in the viewer it is read in.
 7. **Apply `code-polish`'s language rules.** Run its scanner on the doc,
    `python3 <skills-dir>/code-polish/find_tells.py --files <doc>`, judge each hit, and read
    every sentence the scanner does not flag against its tells, banned words and referent
    checks. Load the repo's own writing rules first, as `code-polish` does; where they
    differ, the repo's rules win.
-8. **Report** what moved to which note, what was cut, what was kept on purpose and why.
+8. **Report** each claim corrected against the code and each problem found in the code, then
+   what moved to which note, what was cut, what was kept on purpose and why.
    With the `report` argument, list the proposed changes and stop.
 
 ## What to leave alone
