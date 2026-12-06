@@ -139,10 +139,7 @@ code that disproved it.
    Do this on every run, including `report` runs. Never skip it because the doc is recent or
    because you wrote it.
 6. **Check the layout faults** above, and render the doc in the viewer it is read in.
-7. **Apply `code-polish`'s language rules.** Run its scanner on the doc,
-   `python3 <skills-dir>/code-polish/find_tells.py --files <doc>` (use `python` if that is the Python 3 command on this machine), judge each hit, and read
-   every sentence the scanner does not flag against its tells, banned words and referent
-   checks. Load the repo's own writing rules first, as `code-polish` does; where they
+7. **Apply `code-polish`'s language rules.** Resolve the `code-polish` skill through the host's skill registry or its sibling directory in this plugin. Run its bundled `find_tells.py --files <doc>` with an available Python 3 interpreter. Judge each hit and check the remaining sentences against its wording rules. If Python 3 is unavailable, check the full document manually. Load the repo's own writing rules first, as `code-polish` does; where they
    differ, the repo's rules win.
 8. **Report** each claim corrected against the code and each problem found in the code, then
    what moved to which note, what was cut, what was kept on purpose and why.

@@ -239,7 +239,7 @@ had to give up.
    their rules alongside this skill's. Where the repo's rule and this skill disagree, the repo's
    rule wins; say so in the report. If the repo defines none, say that too.
 1. **Find.** Run the scanner from this skill's directory on the scope the user asked for:
-   Use the installed Python 3 command (`python3`, `python`, or `py -3`).
+   Use the installed Python 3 command (`python3`, `python`, or `py -3`). If Python 3 is unavailable, inspect the changed lines or requested files manually using the same criteria.
 
    ```bash
    python3 <skill-dir>/find_tells.py                      # uncommitted changes (default)

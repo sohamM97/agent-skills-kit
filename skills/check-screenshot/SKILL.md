@@ -15,7 +15,7 @@ Read the most recent screenshot(s) — as of **when the user sent the request** 
 ## Workflow
 
 1. **Determine the directory** (from the request, available project context, or memory):
-   - Default: screenshots directory (e.g. `~/Pictures/Screenshots/`).
+   - Default: screenshots directory. On Windows, check `Screenshots` under `[Environment]::GetFolderPath('MyPictures')`, which can account for a redirected Pictures folder.
    - With `whatsapp` argument: WhatsApp images directory (e.g. `~/Downloads/`).
    - If the directory cannot be determined, ask where the images are saved. If the host has project memory, save the answer for future use.
 
@@ -59,6 +59,6 @@ Read the most recent screenshot(s) — as of **when the user sent the request** 
 
 The cutoff in step 2 relies on the `stamp-prompt-time` **UserPromptSubmit hook** (`hooks/stamp-prompt-time.sh` in this repo), which stamps screenshot-related prompts with their submission time. It only fires when registered:
 
-- **Codex plugin:** trust the bundled `UserPromptSubmit` hook to enable the cutoff. The hook requires Python 3 (`python` on Windows, `python3` elsewhere).
+- **Codex plugin:** trust the bundled `UserPromptSubmit` hook to enable the cutoff. The hook uses Windows PowerShell on Windows and `python3` on macOS and Linux.
 - **Claude Code marketplace install:** bundled via the plugin's `hooks/hooks.json` — active automatically.
 - **Authoring machine (skills symlinked, plugin not installed):** register it in `~/.claude/settings.json` as a `UserPromptSubmit` hook pointing at `hooks/stamp-prompt-time.sh` (absolute path). The skill still works without it — it just falls back to the no-cutoff behavior in step 2.

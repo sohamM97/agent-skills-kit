@@ -13,7 +13,7 @@ codex plugin add agent-skills-kit@agent-skills-kit
 
 Start a new Codex session and type `$` to select a skill, such as `agent-skills-kit:branch`, from the picker. To refresh after pulling changes, run `codex plugin marketplace upgrade agent-skills-kit`, then run the plugin add command again. [Codex plugin documentation](https://developers.openai.com/plugins/build/plugins)
 
-Codex worktree operations run from the new worktree directory. `save` and `load` keep project-local notes under `agent-skills-kit/wip/` in the Git common directory, shared by linked worktrees. `check-screenshot` uses an optional bundled hook for the submission-time cutoff. Trust the hook in Codex to enable it. It uses Python 3 (`python` on Windows and `python3` elsewhere).
+Codex worktree operations run from the new worktree directory. `save` and `load` keep project-local notes under `agent-skills-kit/wip/` in the Git common directory, shared by linked worktrees. `check-screenshot` uses an optional bundled hook for the submission-time cutoff. Trust the hook in Codex to enable it. It uses Windows PowerShell on Windows and `python3` on macOS and Linux.
 
 ## Install in Claude Code
 
@@ -83,8 +83,7 @@ The skills currently bundled:
   hints, calls passing three positional arguments where keywords would say which is which, and
   docstrings that are missing, restate the signature, or describe how instead of what. A
   bundled scanner (`find_tells.py`) lists candidates in the uncommitted diff, a commit range or
-  given files; the skill also loads the repo's own writing and language rules (its `CLAUDE.md`
-  and `.claude/rules/`), runs any checks they define, and lets them win where they differ. It
+  given files; the skill also loads the repo's own writing and language rules (its applicable `AGENTS.md` in Codex or `CLAUDE.md` and `.claude/rules/` in Claude Code), runs any checks they define, and lets them win where they differ. It
   judges each hit in context and rebuilds or cuts it, never swapping in a synonym. Run
   `/agent-skills-kit:code-polish [report] [--range a..b | --files paths]`.
 - **`doc-polish`** — restructure a design doc or investigation write-up so its main point
@@ -129,6 +128,7 @@ The skills currently bundled:
 │   ├── hooks.json         # Claude Code hook registration
 │   ├── codex.json         # Codex hook registration
 │   ├── stamp-prompt-time.sh
+│   ├── stamp-prompt-time.ps1
 │   └── stamp_prompt_time.py
 └── skills/
     └── <skill-name>/

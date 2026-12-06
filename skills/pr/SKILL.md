@@ -36,7 +36,7 @@ If the user supplied a target branch, use it. Otherwise present these options to
 
 ## Workflow (common)
 
-1. Run `git status`. If there are uncommitted changes, stop and ask the user to commit first (suggest `/commit`).
+1. Run `git status`. If there are uncommitted changes, stop and ask the user to commit first (suggest the `commit` skill).
 2. Run `git log --oneline <target>..HEAD` to see all commits that will be in the PR. If there are none, say so and stop.
 3. Run `git diff <target>...HEAD` to understand the full changeset.
 4. Check if the current branch is on the remote. If not, push with `git push -u origin HEAD`.
@@ -44,7 +44,7 @@ If the user supplied a target branch, use it. Otherwise present these options to
 6. **Choose reviewers** — ask the user who to add, offering the repo's default reviewers as the suggested/default set (see below). Include the chosen reviewers in the create request.
 7. Create the PR using the platform's escalation ladder below.
 8. Report the PR URL — and the reviewers that were added, so the user can confirm.
-9. **Offer a review of the PR's full diff** in the same message as the URL. In Codex, suggest `/review` and name the PR base. In Claude Code, suggest `/code-review` with the range, for example `/code-review origin/develop...HEAD`. Run the review only if requested.
+9. **Offer a review of the PR's full diff** in the same message as the URL. In Codex, suggest a review against the PR base and name that base. Use `/review` when the client exposes it. In Claude Code, suggest `/code-review` with the range, for example `/code-review origin/develop...HEAD`. Run the review only if requested.
 
 ## Reviewers
 
@@ -62,7 +62,7 @@ The web UI auto-populates the repo's **default reviewers**, but the CLI/MCP/API 
 
 ## Creating the PR — escalation ladder
 
-For **both** platforms, try each rung in order and stop at the first that works:
+For **both** platforms, try each rung in order and stop at the first that works. The examples use Bash. In PowerShell, use `Get-Command` to check tool availability and use `curl.exe` or a native HTTP client for REST calls. Build JSON bodies with `ConvertTo-Json` and pass them as data.
 
 **1. CLI** — try this first.
 - **GitHub (strongly preferred):** if `gh` is installed (`command -v gh`) and authenticated, use it:

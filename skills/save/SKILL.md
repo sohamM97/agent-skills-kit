@@ -18,7 +18,7 @@ In Claude Code, use the project's auto-memory directory. In Codex, resolve the s
    - `git log main..HEAD --oneline` to see commits on this branch (use `main` as base; if that fails, try `master`)
    - `git status` to see uncommitted changes
    - `git diff --stat` to see what files are modified but not committed
-   - Check if a `wip_*.md` memory file already exists for this branch (glob for `wip_*.md` in the project memory directory)
+   - Check if a `wip_*.md` memory file already exists for this branch (glob for `wip_*.md` in the storage directory above)
 
 2. **Review conversation context** — look back through the conversation to identify:
    - What was accomplished this session
@@ -61,7 +61,7 @@ In Claude Code, use the project's auto-memory directory. In Codex, resolve the s
    **How to apply:** <One line on how to resume — e.g. "Continue on this branch. Next step is X.">
    ```
 
-4. **Offer to commit** — if `git status` from step 1 showed uncommitted changes (staged or unstaged), ask the user: "You have uncommitted changes — would you like me to `/commit` them as well?" Only run `/commit` if they say yes. If there are no uncommitted changes, skip this step silently.
+4. **Offer to commit** — if `git status` from step 1 showed uncommitted changes (staged or unstaged), ask the user: "You have uncommitted changes — would you like me to commit and push them as well?" Use the `commit` skill only if they say yes. If there are no uncommitted changes, skip this step silently.
 
 5. **In Claude Code, update MEMORY.md** — add or update a `See wip_<name>.md` pointer line in MEMORY.md if one doesn't already exist.
 
@@ -70,7 +70,7 @@ In Claude Code, use the project's auto-memory directory. In Codex, resolve the s
 ## Rules
 
 - If the user provides an optional summary argument, use it to inform the "Done" and "TODO" sections rather than asking questions.
-- If the conversation has very little context (e.g. user just opened a session and ran `/save` immediately), check git log and diff to infer progress, and ask the user what the remaining TODOs are.
+- If the conversation has very little context (e.g. user just opened a session and invoked this skill immediately), check git log and diff to infer progress, and ask the user what the remaining TODOs are.
 - Do NOT save ephemeral details like test output or debug logs — focus on actionable state.
 - Do NOT duplicate information already in project instructions or commit messages — reference commits instead.
 - Keep the file concise. A future session should be able to read it in 30 seconds and know exactly where to pick up.

@@ -7,22 +7,22 @@ description: Create a Branch. Use when the user wants to start a new branch for 
 
 Create a new branch from an up-to-date base branch.
 
-This skill is the **shared implementation** of branch creation. `/feature` and `/bugfix`
+This skill is the **shared implementation** of branch creation. `feature` and `bugfix`
 delegate to it with the prefix pinned, so the base-branch selection, workflow and worktree
 handling below are the single source of truth for all three. When invoked by one of those
 skills, follow that skill's extra rules on top of these steps.
 
 When invoked **directly**, it's the generic sibling of `feature` and `bugfix`: use it when
 the work doesn't cleanly map to a feature or a bug fix, or when the user hasn't decided yet.
-**If the work is clearly a new feature, prefer `/feature`. If it's clearly fixing a bug,
-prefer `/bugfix`.** This skill is for everything else (or the not-yet-sure case).
+**If the work is clearly a new feature, prefer `feature`. If it's clearly fixing a bug,
+prefer `bugfix`.** This skill is for everything else (or the not-yet-sure case).
 
 ## Arguments
 
 The user may provide a short branch name (e.g. `tidy-logging`). If not provided, ask them
 for a brief name (and, if you don't know it yet, what the branch is for).
 
-They may also pass **`worktree`** (anywhere in the arguments, e.g. `/branch tidy-logging
+They may also pass **`worktree`** (anywhere in the arguments, e.g. `tidy-logging
 worktree`, or phrased as "in a worktree") to do the work in a separate git worktree instead
 of switching the current checkout. It is optional and **off by default** — if it isn't
 mentioned, create the branch in place as usual and don't ask about it. When it is given,
@@ -47,7 +47,7 @@ bugfix/AELIS-1798-conv-dialog-state-undefined
 feature/AELIS-1642-per-tool-approval
 ```
 
-- The prefix is unchanged — `/feature` still produces `feature/…`, `/bugfix` still produces
+- The prefix is unchanged — `feature` still produces `feature/…`, `bugfix` still produces
   `bugfix/…`. The key goes between the prefix and the description.
 - Keep the key in **capitals**, exactly as Jira writes it. This is the single exception to the
   kebab-case rule, because the key is an identifier people search for.
@@ -61,7 +61,7 @@ feature/AELIS-1642-per-tool-approval
 You cannot paraphrase an issue you have not read. Try these in order, stopping at the first
 that works.
 
-1. **The Atlassian MCP server**, when its tools are connected: `mcp__atlassian__getJiraIssue`.
+1. **A connected Jira tool** that can fetch an issue by key (for example, Atlassian's `getJiraIssue`).
    Pass the site hostname as `cloudId` (e.g. `automationedge.atlassian.net`) and ask for the
    `summary`, `description`, `issuetype`, `fixVersions`, `attachment` and `comment` fields.
 2. **A REST call**, when the MCP server is not connected. Jira Cloud accepts basic auth with an
@@ -104,15 +104,15 @@ aren't images (check `mimeType`) unless they're clearly relevant.
 
 ### Check the issue type against the command
 
-If the Jira issue type contradicts the skill that was invoked — `/bugfix` on a Story, or
-`/feature` on a Bug — **stop and ask** before creating anything. Name the actual issue type and
+If the Jira issue type contradicts the skill that was invoked — `bugfix` on a Story, or
+`feature` on a Bug — **stop and ask** before creating anything. Name the actual issue type and
 offer both options: keep the prefix that was typed, or switch to the other skill. Don't pick
 one silently.
 
 ## Choose the prefix
 
-**Skip this section entirely when a calling skill has pinned the prefix** (`/feature` →
-`feature/`, `/bugfix` → `bugfix/`).
+**Skip this section entirely when a calling skill has pinned the prefix** (`feature` →
+`feature/`, `bugfix` → `bugfix/`).
 
 Since the work isn't a clear feature/bugfix, pick a prefix that fits its purpose. Suggest
 one based on what the user described, and let them confirm or override. Common conventions:
@@ -124,7 +124,7 @@ one based on what the user described, and let them confirm or override. Common c
 - `experiment/` or `spike/` — throwaway/exploratory work.
 - `test/` — adding or fixing tests only.
 - `feature/` or `bugfix/` — if it turns out to be one of these after all, say so and
-  suggest switching to the `/feature` or `/bugfix` skill instead.
+  suggest switching to the `feature` or `bugfix` skill instead.
 
 If none fit, the user can type any custom prefix, or choose **no prefix** (a bare
 kebab-case branch name). Whatever is chosen, combine it with the kebab-case name to form
@@ -167,7 +167,7 @@ mention what you found.
    - **Create a worktree instead**, leaving the current checkout on its branch — follow **Worktree mode** below. Recommend this when they have work in progress on the current branch, or when the two branches want different dependencies installed.
 
    Ask even if the working tree is clean: switching branches changes what is in front of them, and they may not realise the base they named isn't where they are. Never switch silently.
-3. Run `git status` to check for uncommitted changes. If there are any, **stop** and tell the user to commit first (or offer to run `/commit`).
+3. Run `git status` to check for uncommitted changes. If there are any, **stop** and tell the user to commit first (or offer to run the `commit` skill).
 4. Update `<base>` with `git pull` (skip if there's no remote / upstream).
 5. Create and switch to the new branch `<branch>` (e.g. `chore/tidy-logging`). Use kebab-case for the name.
 6. Confirm the branch was created successfully. Then follow the calling skill's next-step rule, if any. Otherwise ask the user what they'd like to do — describe the work, enter plan mode, or just start working. If the user already described the work alongside the command, start exploring the relevant code instead of asking what to do next.
@@ -203,8 +203,8 @@ If a worktree for this branch already exists (`git worktree list`), use that pat
   from the list, named by the user, or recommended by a Jira fix version.
 - Suggest a prefix, but never force one — the user may override it or choose no prefix.
   (Not applicable when a calling skill pinned the prefix.)
-- If the work turns out to be a clear feature or bug fix, point the user to `/feature` or
-  `/bugfix` (whose conventions — e.g. bug-fix before/after comments — are more specific).
+- If the work turns out to be a clear feature or bug fix, point the user to `feature` or
+  `bugfix` (whose conventions — e.g. bug-fix before/after comments — are more specific).
   Skip this when you were invoked *by* one of those skills.
 - Don't automatically enter plan mode or start writing code unless the user already
   described the work. Otherwise wait for them to describe what they want. A calling skill
