@@ -1,7 +1,6 @@
 ---
 name: feature
 description: Start a New Feature. Use when the user wants to start a new feature or create a feature branch.
-argument-hint: [short-name] [worktree]
 ---
 
 # Start a New Feature
@@ -11,8 +10,7 @@ Create a `feature/<name>` branch from an up-to-date base branch.
 ## How this works
 
 The branch-creation mechanics — base-branch selection, the workflow steps, and worktree
-mode — live in the **`branch` skill**, which this skill shares with `/bugfix`. Invoke it
-with the Skill tool (`branch`) and follow its instructions, with these overrides:
+mode — live in the **`branch` skill**, which this skill shares with `/bugfix`. In Claude Code, invoke `branch` by name with the Skill tool. In Codex, read the [branch skill](../branch/SKILL.md). Follow its instructions, with these overrides:
 
 - **Prefix is pinned to `feature/`** — skip its "Choose the prefix" section and don't
   suggest alternatives. The branch is `feature/<name>`, kebab-case (e.g.

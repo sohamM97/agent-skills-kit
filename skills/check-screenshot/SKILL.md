@@ -14,10 +14,10 @@ Read the most recent screenshot(s) — as of **when the user sent the request** 
 
 ## Workflow
 
-1. **Determine the directory** (from auto-memory):
+1. **Determine the directory** (from the request, available project context, or memory):
    - Default: screenshots directory (e.g. `~/Pictures/Screenshots/`).
    - With `whatsapp` argument: WhatsApp images directory (e.g. `~/Downloads/`).
-   - If not found in memory, ask the user where the images are saved, then save to memory for future use.
+   - If the directory cannot be determined, ask where the images are saved. If the host has project memory, save the answer for future use.
 
 2. **Determine the cutoff time.** Look in the triggering message's context for a marker injected by the `stamp-prompt-time` UserPromptSubmit hook:
 
@@ -40,8 +40,9 @@ Read the most recent screenshot(s) — as of **when the user sent the request** 
    - **"Last N" respects the cutoff too:** if screenshots exist at t1 < t2 < t3 and the request was sent at t2, "check last 2" → **t1 and t2** (the two newest at-or-before t2), never t3.
    - Without a cutoff (marker absent), drop the `! -newermt` predicate (or use `ls -t`).
    - The `-iname` filter already restricts WhatsApp results to image files.
+   - With PowerShell, use `Get-ChildItem -LiteralPath <dir> -File`, filter `Extension` to the same image types and compare `LastWriteTimeUtc` with `[DateTimeOffset]::FromUnixTimeSeconds(<N>).UtcDateTime`. Sort by `LastWriteTimeUtc` descending and take the first N requested files. On systems without GNU `find`, use an equivalent filesystem listing with the same filter and sort.
 
-4. **Read** the selected screenshot(s) with the Read tool (it supports images).
+4. **Open** the selected screenshot(s) with the host's image tool (`view_image` in Codex or `Read` in Claude Code).
 
 5. **Describe** what you see — focus on anything relevant to the current task or conversation.
 
@@ -58,5 +59,6 @@ Read the most recent screenshot(s) — as of **when the user sent the request** 
 
 The cutoff in step 2 relies on the `stamp-prompt-time` **UserPromptSubmit hook** (`hooks/stamp-prompt-time.sh` in this repo), which stamps screenshot-related prompts with their submission time. It only fires when registered:
 
-- **Marketplace install:** bundled via the plugin's `hooks/hooks.json` — active automatically.
+- **Codex plugin:** trust the bundled `UserPromptSubmit` hook to enable the cutoff. The hook requires Python 3 (`python` on Windows, `python3` elsewhere).
+- **Claude Code marketplace install:** bundled via the plugin's `hooks/hooks.json` — active automatically.
 - **Authoring machine (skills symlinked, plugin not installed):** register it in `~/.claude/settings.json` as a `UserPromptSubmit` hook pointing at `hooks/stamp-prompt-time.sh` (absolute path). The skill still works without it — it just falls back to the no-cutoff behavior in step 2.

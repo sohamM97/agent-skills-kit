@@ -1,7 +1,7 @@
 ---
 name: code-polish
-description: Make a diff read the way a person wrote it, without changing behaviour. Removes Claude's writing tells from comments, docstrings, commit messages and short docs — comments that describe the diff instead of the code, unanchored "rather than", judgement adverbs (silently, deliberately), explained significance, borrowed metaphors (guard, seam, load-bearing), dated notes, dash asides and ", so" chains — and checks the code the diff introduces: names that name nothing, missing type hints, positional calls that should pass keywords, and missing or misshapen docstrings. Use before committing, when reviewing a diff, or when the user asks to clean up, de-slop, polish or humanise comments, names or commit messages.
-argument-hint: "[report] [--range <a..b> | --files <paths>]"
+description: >-
+  Make a diff read the way a person wrote it, without changing behaviour. Removes common assistant writing tells from comments, docstrings, commit messages and short docs — comments that describe the diff instead of the code, unanchored "rather than", judgement adverbs (silently, deliberately), explained significance, borrowed metaphors (guard, seam, load-bearing), dated notes, dash asides and ", so" chains — and checks the code the diff introduces: names that name nothing, missing type hints, positional calls that should pass keywords, and missing or misshapen docstrings. Use before committing, when reviewing a diff, or when the user asks to clean up, de-slop, polish or humanise comments, names or commit messages.
 ---
 
 # Make a diff read the way a person wrote it
@@ -230,7 +230,7 @@ had to give up.
 
 ## Workflow
 
-0. **Load the repo's own rules first.** Read the repository's `CLAUDE.md` (root and any in
+0. **Load the repo's own rules first.** In Codex, follow the applicable `AGENTS.md` instructions. In Claude Code, read the repository's `CLAUDE.md` (root and any in
    subdirectories you are touching) and every `.claude/rules/*.md` whose `paths:` cover the files
    in scope. Collect what they say about writing, comments and docstrings, including rules for
    the language of the files in scope (a docstring format such as Google style, type hints,
@@ -239,6 +239,8 @@ had to give up.
    their rules alongside this skill's. Where the repo's rule and this skill disagree, the repo's
    rule wins; say so in the report. If the repo defines none, say that too.
 1. **Find.** Run the scanner from this skill's directory on the scope the user asked for:
+   Use the installed Python 3 command (`python3`, `python`, or `py -3`).
+
    ```bash
    python3 <skill-dir>/find_tells.py                      # uncommitted changes (default)
    python3 <skill-dir>/find_tells.py --range main..HEAD   # a branch's commits and messages
@@ -269,4 +271,4 @@ had to give up.
 - A project's own vocabulary and technical terms, even if they look like jargon.
 - Quoted text: error messages, log strings, user-facing copy, test fixtures.
 - Licence headers, generated files, vendored code.
-- Where a repo's or user's `CLAUDE.md` sets a different rule, that rule wins.
+- Where applicable repository or user instructions set a different rule, that rule wins.

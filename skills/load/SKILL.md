@@ -1,18 +1,19 @@
 ---
 name: load
 description: Check what saved work is pending across branches. Optionally filter by branch name.
-argument-hint: "[optional branch name]"
 ---
 
 # Load Progress
 
-Show pending/in-progress work saved by `/save`. If a branch name is given, show that branch's WIP. Otherwise, show all WIP across all projects.
+Show pending/in-progress work saved by the `save` skill. If a branch name is given, show that branch's WIP. Otherwise, show all WIP in the current project.
 
 ## Workflow
 
+In Claude Code, use the project auto-memory directory. In Codex, look in `agent-skills-kit/wip/` under the absolute Git common directory and match branch filters against the full branch heading in each note. Treat a missing storage directory as no saved work.
+
 1. **Determine scope** based on the argument:
    - **Branch name given:** Find the matching `wip_*.md` file in the current project's memory directory. The branch name can be partial — e.g. `efs` matches `wip_efs_access_mode_rwx.md`.
-   - **No argument:** Find ALL `wip_*.md` files and TODO/pending items in the **current project's** memory directory only. Also check MEMORY.md for any pending plans or TODOs tracked there.
+   - **No argument:** Find ALL `wip_*.md` files and TODO/pending items in the **current project's** memory directory only. In Claude Code, also check MEMORY.md for any pending plans or TODOs tracked there.
 
 2. **Read each matching WIP file** and extract:
    - Branch name

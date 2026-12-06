@@ -1,9 +1,9 @@
 {
-  "name": "soham",
-  "description": "Soham's personal collection of Claude Code skills.",
+  "name": "agent-skills-kit",
+  "description": "Reusable skills for AI coding assistants.",
   "author": {
     "name": "Soham Marik"
   },
-  "homepage": "https://github.com/sohamM97/claude-skills",
-  "repository": "https://github.com/sohamM97/claude-skills"
+  "homepage": "https://github.com/sohamM97/agent-skills-kit",
+  "repository": "https://github.com/sohamM97/agent-skills-kit"
 }

@@ -1,7 +1,6 @@
 ---
 name: bugfix
 description: Create a Bugfix Branch. Use when the user wants to fix a bug or create a bugfix branch.
-argument-hint: [short-name] [worktree]
 ---
 
 # Create a Bugfix Branch
@@ -11,8 +10,7 @@ Create a `bugfix/<name>` branch from an up-to-date base branch.
 ## How this works
 
 The branch-creation mechanics — base-branch selection, the workflow steps, and worktree
-mode — live in the **`branch` skill**, which this skill shares with `/feature`. Invoke it
-with the Skill tool (`branch`) and follow its instructions, with these overrides:
+mode — live in the **`branch` skill**, which this skill shares with `/feature`. In Claude Code, invoke `branch` by name with the Skill tool. In Codex, read the [branch skill](../branch/SKILL.md). Follow its instructions, with these overrides:
 
 - **Prefix is pinned to `bugfix/`** — skip its "Choose the prefix" section and don't
   suggest alternatives. The branch is `bugfix/<name>`, kebab-case (e.g.

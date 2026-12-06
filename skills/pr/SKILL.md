@@ -7,7 +7,7 @@ description: Create Pull Request. Use when the user wants to create a PR (GitHub
 
 Create a PR from the current branch to a target branch, on either **GitHub** or **Bitbucket** — auto-detected from the remote.
 
-**Arguments:** `$ARGUMENTS` (optional: target branch name. If provided, skip the target-branch prompt below and use it directly.)
+The user may supply a target branch after invoking the skill. If supplied, use it directly.
 
 ## Detect the platform
 
@@ -19,7 +19,7 @@ Run `git remote get-url origin` (fall back to `git remote -v`) and inspect the h
 
 ## Choose the target branch
 
-If `$ARGUMENTS` was given, use it. Otherwise present these options to the user and let them pick (default to option 1):
+If the user supplied a target branch, use it. Otherwise present these options to the user and let them pick (default to option 1):
 
 1. **The branch the current branch was created from** (the parent). Detect it with:
    ```bash
@@ -29,6 +29,7 @@ If `$ARGUMENTS` was given, use it. Otherwise present these options to the user a
      | head -n1 \
      | sed 's/.*\[\(.*\)\].*/\1/; s/[\^~].*//'
    ```
+   In PowerShell, run the Git commands directly and parse their output with PowerShell instead of the Bash pipeline.
    If this comes back empty or ambiguous, fall through to the options below.
 2. **`develop` or `dev`** — whichever exists on the remote (`git ls-remote --heads origin develop dev`).
 3. **`main` or `master`** — whichever is the repo's default branch (`git remote show origin | sed -n 's/.*HEAD branch: //p'`).
@@ -43,7 +44,7 @@ If `$ARGUMENTS` was given, use it. Otherwise present these options to the user a
 6. **Choose reviewers** — ask the user who to add, offering the repo's default reviewers as the suggested/default set (see below). Include the chosen reviewers in the create request.
 7. Create the PR using the platform's escalation ladder below.
 8. Report the PR URL — and the reviewers that were added, so the user can confirm.
-9. **Suggest `/code-review` on the PR's changes, every time**, in the same message as the URL: give the exact command, with the range the PR covers, for example `/code-review origin/develop...HEAD`. A bare `/code-review` may cover only unpushed commits, and a branch just pushed for its PR has none. Suggest it even when the repo's own instructions limit reviews to large changes: opening a PR is the point where a review is offered. Do not run it unasked.
+9. **Offer a review of the PR's full diff** in the same message as the URL. In Codex, suggest `/review` and name the PR base. In Claude Code, suggest `/code-review` with the range, for example `/code-review origin/develop...HEAD`. Run the review only if requested.
 
 ## Reviewers
 
@@ -66,10 +67,7 @@ For **both** platforms, try each rung in order and stop at the first that works:
 **1. CLI** — try this first.
 - **GitHub (strongly preferred):** if `gh` is installed (`command -v gh`) and authenticated, use it:
   ```bash
-  gh pr create --base "<target>" --title "<title>" --body "$(cat <<'EOF'
-  <body>
-  EOF
-  )"
+  gh pr create --base "<target>" --title "<title>" --body-file "<path-to-draft>"
   ```
   `gh` prints the PR URL on success. This is the primary path for GitHub — only fall through if `gh` is missing or not authenticated.
 - **Bitbucket:** if a Bitbucket CLI such as `bb` is installed (`command -v bb`), use it:

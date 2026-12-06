@@ -1,7 +1,6 @@
 ---
 name: doc-polish
 description: Restructure a design doc, investigation write-up or analysis so its main point is not buried, and hold its wording to the code-polish skill's language rules. Moves code samples, internal file paths and chains of function names out of the main text into a numbered Notes section, keeps the experiment code that shows how a result was measured, labels each claim as measured, read in the source or estimated, re-reads the code behind every claim the doc makes about code and corrects the doc where they disagree, and fixes the layout problems that break rendering (footnote syntax, a table with no blank line after it, letters reused for two things). Use when a doc reads as a wall of code and internal names, after a doc has grown through many rounds of edits, or when the user says a doc "detracts from the point", is "too much", or asks to clean up, restructure or polish a doc.
-argument-hint: "<path to the doc> [report]"
 ---
 
 # Keep a doc's main point in front
@@ -141,7 +140,7 @@ code that disproved it.
    because you wrote it.
 6. **Check the layout faults** above, and render the doc in the viewer it is read in.
 7. **Apply `code-polish`'s language rules.** Run its scanner on the doc,
-   `python3 <skills-dir>/code-polish/find_tells.py --files <doc>`, judge each hit, and read
+   `python3 <skills-dir>/code-polish/find_tells.py --files <doc>` (use `python` if that is the Python 3 command on this machine), judge each hit, and read
    every sentence the scanner does not flag against its tells, banned words and referent
    checks. Load the repo's own writing rules first, as `code-polish` does; where they
    differ, the repo's rules win.

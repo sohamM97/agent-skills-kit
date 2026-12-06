@@ -1,7 +1,6 @@
 ---
 name: branch
 description: Create a Branch. Use when the user wants to start a new branch for some work but it isn't clearly a feature or a bugfix (e.g. a chore, refactor, experiment, docs, or hotfix), or when they just say "create a branch".
-argument-hint: [short-name] [worktree]
 ---
 
 # Create a Branch
@@ -94,7 +93,7 @@ that works.
 
 Bug reports carry screenshots that say more than the description does. When step 1 or 2 worked,
 each entry in the issue's `attachment` array has a `content` URL. Download the images into the
-session scratchpad and **Read** them — the Read tool displays images:
+session scratchpad and inspect them with the host's image viewer:
 
 ```bash
 curl -n -L -o <scratchpad>/<filename> "<attachment content URL>"
@@ -133,6 +132,8 @@ the full branch, e.g. `chore/tidy-logging`. Use that as `<branch>` everywhere be
 
 ## Choose the base branch
 
+Shell pipelines below use Bash syntax. In PowerShell, run the Git command directly and use PowerShell to filter its output.
+
 Don't assume `main`. Detect which candidate branches exist (local or remote) and present the ones that are present as options, letting the user pick. Default to option 1.
 
 1. **The currently checked-out branch** — `git rev-parse --abbrev-ref HEAD`. This is the default: branch off wherever the user already is. **If it is not `main`/`master`, `develop`/`dev`, or a `release/` branch** (i.e. it's some other branch such as an existing `feature/`/`bugfix/` branch), call that out explicitly so the user consciously confirms they want to stack this branch on top of it rather than start from the default branch.
@@ -151,7 +152,7 @@ Only show an option if that branch actually exists, and don't list the same bran
 When the issue was read successfully and its `fixVersions` names a version, look for a branch
 called `release/<version>` — fix version `3.8.0` → `release/3.8.0`. If that branch exists, put
 it first in the list and mark it as the recommended option, saying where the recommendation
-came from. **Still ask**, with `AskUserQuestion`, exactly as you would without a Jira issue: a
+came from. **Still ask**, exactly as you would without a Jira issue: a
 matching release branch is a strong hint about intent, not a decision. If the branch does
 **not** exist, say so plainly rather than staying silent — "AELIS-1798 targets 3.8.0, but there
 is no `release/3.8.0` branch" — and let the normal default, the current branch, lead the list.
@@ -161,7 +162,7 @@ mention what you found.
 ## Workflow
 
 1. **Check for an existing branch first.** Run `git branch -a | grep -i <name>` to see if a branch with that name (or similar) already exists locally or on the remote. If it does, ask the user if they want to switch to it (and rebase onto `<base>`) instead of creating a new one.
-2. **Check whether `<base>` is the branch currently checked out** (`git rev-parse --abbrev-ref HEAD`). If it isn't, **stop and say so by name** — "you're on `feature/agent-framework`, but you asked to branch from `release/3.7.1-IDFC`" — then ask with `AskUserQuestion` which of these they want:
+2. **Check whether `<base>` is the branch currently checked out** (`git rev-parse --abbrev-ref HEAD`). If it isn't, **stop and say so by name** — "you're on `feature/agent-framework`, but you asked to branch from `release/3.7.1-IDFC`" — then ask which of these they want:
    - **Switch this checkout to `<base>`** and create the branch there, as in steps 3–5. This moves them off the branch they are on now.
    - **Create a worktree instead**, leaving the current checkout on its branch — follow **Worktree mode** below. Recommend this when they have work in progress on the current branch, or when the two branches want different dependencies installed.
 
@@ -179,13 +180,13 @@ Only when the user asked for `worktree`. The base-branch choice above still appl
 2. Refresh the base: `git fetch origin <base>` (skip if there's no remote). Use `origin/<base>` as the start point when a remote exists, otherwise the local `<base>`.
 3. Create the worktree and branch in one go, from the repo root:
    ```bash
-   git worktree add .claude/worktrees/<name> -b <branch> origin/<base>
+   git worktree add -b <branch> <worktree-path> <start-point>
    ```
-   `.claude/worktrees/` is the location Claude Code expects. If `.claude/worktrees/` isn't already ignored, add it to `.git/info/exclude` (a local-only ignore — don't touch the repo's committed `.gitignore` unless the user asks).
-4. Switch the session into it with the **EnterWorktree** tool, passing `path: .claude/worktrees/<name>` (pass the path, not `name` — that would create a second worktree off the wrong base and ignore the branch naming).
-5. Tell the user where the worktree lives and that the original checkout is untouched. Note that `ExitWorktree` with `keep` returns to the original directory and leaves the work on disk; `remove` deletes the worktree and its branch.
+   Use the start point from step 2. In Claude Code, use `.claude/worktrees/<name>` and add `/.claude/worktrees/` to the local exclude file (`git rev-parse --git-path info/exclude`) if needed. In Codex, use its managed worktree if the session already has one on the requested branch. Otherwise choose a writable worktree path, preferably outside the original checkout. If it must be inside the checkout, use `.codex-worktrees/<name>` and add `/.codex-worktrees/` to the local exclude file if needed.
+4. In Claude Code, enter the existing path with `EnterWorktree`. In Codex, use the worktree's absolute path as the shell working directory and resolve all file reads and edits under that path. Verify the branch with `git -C <worktree-path> branch --show-current` before editing.
+5. Report the worktree path. In Claude Code, `ExitWorktree` with `keep` returns to the original checkout and preserves the work. In Codex, open the worktree path as the project if the user wants the desktop workspace rooted there.
 
-If a worktree for this branch already exists (`git worktree list`), enter that one instead of creating a duplicate.
+If a worktree for this branch already exists (`git worktree list`), use that path instead of creating a duplicate.
 
 ## Rules
 
@@ -193,7 +194,7 @@ If a worktree for this branch already exists (`git worktree list`), enter that o
   one exception is a Jira issue key, which keeps its capitals — see **When the work is a Jira
   issue** for the full form, `bugfix/AELIS-1798-conv-dialog-state-undefined`.
 - Always branch from an up-to-date base branch.
-- **The base branch is always the user's choice.** Ask with `AskUserQuestion` every time, even
+- **The base branch is always the user's choice.** Ask every time, even
   when something in the repo or the Jira issue points strongly at one branch. Those signals
   decide which option is recommended and listed first, never whether to ask.
 - **Never switch the current checkout onto a different base without saying so.** When `<base>`

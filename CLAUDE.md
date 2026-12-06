@@ -4,17 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Soham's personal collection of Claude Code **skills**, packaged as a **plugin marketplace** so they install on any machine via `/plugin marketplace add sohamM97/claude-skills` then `/plugin install soham@soham-skills`. There is no application code, build step, test suite, or linter — the repo is Markdown skill definitions plus one shell script and two JSON manifests.
+Agent Skills Kit contains skills shared by Claude Code and Codex. In Claude Code, install the plugin via `/plugin marketplace add sohamM97/agent-skills-kit` then `/plugin install agent-skills-kit@agent-skills-kit`. The repo contains Markdown skill definitions, helper scripts, and plugin manifests for both hosts.
 
 ## Architecture
 
 Two-layer plugin-marketplace structure (`.claude-plugin/`):
-- `marketplace.json` — the marketplace catalog. Declares one plugin, `soham`, sourced from `./`.
+- `marketplace.json` — the marketplace catalog. Declares one plugin, `agent-skills-kit`, sourced from `./`.
 - `plugin.json` — the single plugin that bundles **every** skill under `skills/`.
 
-Each subdirectory of `skills/` is one skill: a `SKILL.md` (required) plus any supporting files. Skills are discovered automatically from the directory — **adding a skill requires no manifest edits**. Installed skills are namespaced and invoked as `/soham:<skill>`.
+Codex uses the same marketplace catalog and loads its plugin manifest from `.codex-plugin/plugin.json`.
 
-Every `SKILL.md` starts with YAML frontmatter (`name`, `description`, optional `argument-hint`) followed by the instructions. The `description` is what Claude Code matches against to decide when to auto-invoke the skill, so it must name the triggering intent.
+Each subdirectory of `skills/` is one skill: a `SKILL.md` (required) plus any supporting files. Skills are discovered automatically from the directory — **adding a skill requires no manifest edits**. Installed skills are namespaced and invoked as `/agent-skills-kit:<skill>`.
+
+Every `SKILL.md` starts with YAML frontmatter (`name` and `description`) followed by the instructions. The `description` is what Claude Code matches against to decide when to auto-invoke the skill, so it must name the triggering intent.
 
 ## Hooks
 
@@ -26,14 +28,14 @@ The plugin also bundles hooks under `hooks/`:
 
 ## Dual authoring/consuming model
 
-- **Other machines** consume published skills via the marketplace commands above (`/plugin marketplace update soham-skills` to refresh).
+- **Other machines** consume published skills via the marketplace commands above (`/plugin marketplace update agent-skills-kit` to refresh).
 - **The authoring machine** (Soham's primary) instead symlinks `~/.claude/skills/<skill>` → this repo's `skills/<skill>` via `./link-skills.sh`. Editing a skill at the user level therefore edits it here directly; publishing is just `git commit && git push`.
 
 Run `./link-skills.sh` after cloning, moving the repo, or adding a new skill. It is idempotent: creates missing links, re-points stale ones (e.g. after a repo move), backs up a colliding real directory to `<name>.bak`, never touches unrelated local-only skills, and registers the `stamp-prompt-time` hook in settings.json (see Hooks). It honors `$CLAUDE_CONFIG_DIR` (defaults to `~/.claude`).
 
 ## Adding a new skill
 
-1. Create `skills/<name>/SKILL.md` with frontmatter (`name`, `description`, optional `argument-hint`) and the instructions.
+1. Create `skills/<name>/SKILL.md` with frontmatter (`name` and `description`) and the instructions.
 2. Add a brief section for the skill to `README.md` under "What's inside" — what it does and how to use it. **Do this whenever a skill is added, and update its README section whenever the skill's behavior changes.**
 3. Ask the user before running `./link-skills.sh` — always confirm first, then run it (if approved) so the skill is live on the authoring machine.
 4. `git commit && git push` to publish. No manifest changes needed.
