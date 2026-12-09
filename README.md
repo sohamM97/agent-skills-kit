@@ -4,14 +4,14 @@ Reusable skills for Codex and [Claude Code](https://code.claude.com). Both plugi
 
 ## Install in Codex
 
-From a local clone, run:
+Run these commands from any directory:
 
 ```text
-codex plugin marketplace add .
+codex plugin marketplace add sohamM97/agent-skills-kit
 codex plugin add agent-skills-kit@agent-skills-kit
 ```
 
-Start a new Codex session and type `$` to select a skill, such as `agent-skills-kit:branch`, from the picker. To refresh after pulling changes, run `codex plugin marketplace upgrade agent-skills-kit`, then run the plugin add command again. [Codex plugin documentation](https://developers.openai.com/plugins/build/plugins)
+Start a new Codex session and type `$` to select a skill, such as `agent-skills-kit:branch`, from the picker. To fetch updates from GitHub, run `codex plugin marketplace upgrade agent-skills-kit`, then run the plugin add command again. [Codex plugin documentation](https://developers.openai.com/plugins/build/plugins)
 
 Codex worktree operations run from the new worktree directory. `save` and `load` keep project-local notes under `agent-skills-kit/wip/` in the Git common directory, shared by linked worktrees. `check-screenshot` uses an optional bundled hook for the submission-time cutoff. Trust the hook in Codex to enable it. It uses Windows PowerShell on Windows and `python3` on macOS and Linux.
 
