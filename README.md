@@ -1,25 +1,41 @@
-# claude-skills
+# Agent Skills Kit
 
-Soham's personal collection of [Claude Code](https://code.claude.com) skills, packaged as a **plugin marketplace** so they install cleanly on any machine (macOS, Linux, and Windows).
+Reusable skills for Codex and [Claude Code](https://code.claude.com). Both plugins use the same files under `skills/`.
 
-## Install
+## Install in Codex
+
+From a local clone, run:
+
+```text
+codex plugin marketplace add .
+codex plugin add agent-skills-kit@agent-skills-kit
+```
+
+Start a new Codex session and type `$` to select a skill, such as `agent-skills-kit:branch`, from the picker. To refresh after pulling changes, run `codex plugin marketplace upgrade agent-skills-kit`, then run the plugin add command again. [Codex plugin documentation](https://developers.openai.com/plugins/build/plugins)
+
+Codex worktree operations run from the new worktree directory. `save` and `load` keep project-local notes under `agent-skills-kit/wip/` in the Git common directory, shared by linked worktrees. `check-screenshot` uses an optional bundled hook for the submission-time cutoff. Trust the hook in Codex to enable it. It uses Windows PowerShell on Windows and `python3` on macOS and Linux.
+
+## Install in Claude Code
 
 In Claude Code:
 
 ```text
-/plugin marketplace add sohamM97/claude-skills
-/plugin install soham@soham-skills
+/plugin marketplace add sohamM97/agent-skills-kit
+/plugin install agent-skills-kit@agent-skills-kit
 ```
 
-The skills are namespaced under the plugin name, so invoke them as `/soham:<skill>`
+The skills are namespaced under the plugin name, so invoke them as `/agent-skills-kit:<skill>`
 (run `/help` to see the full list after installing).
+
+The plugin and marketplace were previously named `soham` and `soham-skills`.
+Existing Claude Code installs should switch to the new install command above.
 
 ### Update later
 
 When new skills are pushed here, refresh on each machine with:
 
 ```text
-/plugin marketplace update soham-skills
+/plugin marketplace update agent-skills-kit
 ```
 
 ## What's inside
@@ -35,29 +51,29 @@ The skills currently bundled:
   experiment…). Detects candidate base branches and lets you pick, suggests a fitting
   prefix (which you can override or drop), then creates the branch from an up-to-date
   base. `feature` and `bugfix` delegate to it with the prefix pinned, so the base-branch
-  and worktree logic lives here only. Run `/soham:branch <short-name> [worktree]`.
+  and worktree logic lives here only. Run `/agent-skills-kit:branch <short-name> [worktree]`.
 - **`feature`** — start a new feature. Creates a `feature/<name>` branch via `branch`.
-  Run `/soham:feature <short-name> [worktree]`; if you describe the feature too, it dives
+  Run `/agent-skills-kit:feature <short-name> [worktree]`; if you describe the feature too, it dives
   straight into the code.
 - **`bugfix`** — create a `bugfix/<name>` branch the same way, then waits for you to
   describe the bug. Bug-fix edits get a comment documenting the behavior before vs. after
-  the fix. Run `/soham:bugfix <short-name> [worktree]`.
+  the fix. Run `/agent-skills-kit:bugfix <short-name> [worktree]`.
 
   All three take an optional `worktree` argument. It's off by default; pass it (e.g.
-  `/soham:feature pin-for-today worktree`) to create the branch as a separate git worktree
+  `/agent-skills-kit:feature pin-for-today worktree`) to create the branch as a separate git worktree
   under `.claude/worktrees/` and switch the session into it, leaving your current checkout
   and its uncommitted changes untouched.
 - **`commit`** — stage the current changes (by name, never `git add -A`), write a
   concise "why"-focused message, and push to the current branch. Never amends or
-  force-pushes, and skips secret-looking files. Run `/soham:commit`.
+  force-pushes, and skips secret-looking files. Run `/agent-skills-kit:commit`.
 - **`pr`** — open a pull request from the current branch. Auto-detects GitHub vs.
   Bitbucket from the remote, lets you choose the target branch, and summarizes all
-  commits in the PR. Run `/soham:pr [target-branch]`.
+  commits in the PR. Run `/agent-skills-kit:pr [target-branch]`.
 - **`save`** — snapshot the current branch's progress (done / TODO / decisions) to
   per-branch WIP memory so a later session can resume it. Run
-  `/soham:save [summary]`.
+  `/agent-skills-kit:save [summary]`.
 - **`load`** — show pending work saved by `save`, across all branches or filtered
-  to one. Read-only. Run `/soham:load [branch-name]`.
+  to one. Read-only. Run `/agent-skills-kit:load [branch-name]`.
 - **`code-polish`** — make a diff read the way a person wrote it, without changing behaviour.
   Finds the writing habits an assistant leaves in comments, docstrings and commit messages:
   comments that describe the diff instead of the code, unanchored "rather than", judgement
@@ -67,10 +83,9 @@ The skills currently bundled:
   hints, calls passing three positional arguments where keywords would say which is which, and
   docstrings that are missing, restate the signature, or describe how instead of what. A
   bundled scanner (`find_tells.py`) lists candidates in the uncommitted diff, a commit range or
-  given files; the skill also loads the repo's own writing and language rules (its `CLAUDE.md`
-  and `.claude/rules/`), runs any checks they define, and lets them win where they differ. It
+  given files; the skill also loads the repo's own writing and language rules (its applicable `AGENTS.md` in Codex or `CLAUDE.md` and `.claude/rules/` in Claude Code), runs any checks they define, and lets them win where they differ. It
   judges each hit in context and rebuilds or cuts it, never swapping in a synonym. Run
-  `/soham:code-polish [report] [--range a..b | --files paths]`.
+  `/agent-skills-kit:code-polish [report] [--range a..b | --files paths]`.
 - **`doc-polish`** — restructure a design doc or investigation write-up so its main point
   comes first. Moves code samples, internal file paths and call chains out of the main text
   into a numbered Notes section (plain headings, since `[^footnotes]` don't render in every
@@ -78,12 +93,12 @@ The skills currently bundled:
   as measured, read in the source or estimated, and fixes layout faults such as a table with
   no blank line after it or one letter used for two things. Its wording follows
   `code-polish`'s language rules, and it runs that skill's scanner on the doc. Run
-  `/soham:doc-polish <doc> [report]`.
+  `/agent-skills-kit:doc-polish <doc> [report]`.
 - **`check-screenshot`** — read and describe your most recent screenshot(s), or
   WhatsApp images with the `whatsapp` argument. Picks the screenshot(s) that were
   newest **when you sent the message** (not any that arrived while Claude was
   busy) — see the `stamp-prompt-time` hook below. Run
-  `/soham:check-screenshot [N] [whatsapp]`.
+  `/agent-skills-kit:check-screenshot [N] [whatsapp]`.
 
 ## Hooks
 
@@ -107,9 +122,14 @@ The skills currently bundled:
 ├── .claude-plugin/
 │   ├── marketplace.json   # marketplace catalog (this repo is a marketplace)
 │   └── plugin.json        # the single plugin that bundles all skills
+├── .codex-plugin/
+│   └── plugin.json        # Codex manifest for the same skills
 ├── hooks/
-│   ├── hooks.json         # plugin hook registrations (auto-loaded on install)
-│   └── stamp-prompt-time.sh
+│   ├── hooks.json         # Claude Code hook registration
+│   ├── codex.json         # Codex hook registration
+│   ├── stamp-prompt-time.sh
+│   ├── stamp-prompt-time.ps1
+│   └── stamp_prompt_time.py
 └── skills/
     └── <skill-name>/
         └── SKILL.md

@@ -1,14 +1,14 @@
 {
-  "name": "soham-skills",
+  "name": "agent-skills-kit",
   "owner": {
     "name": "Soham Marik"
   },
-  "description": "Soham's personal collection of Claude Code skills.",
+  "description": "Reusable skills for AI coding assistants.",
   "plugins": [
     {
-      "name": "soham",
+      "name": "agent-skills-kit",
       "source": "./",
-      "description": "Soham's personal collection of Claude Code skills."
+      "description": "Reusable skills for AI coding assistants."
     }
   ]
 }

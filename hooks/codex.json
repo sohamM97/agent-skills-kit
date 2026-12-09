@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/hooks/stamp_prompt_time.py\"",
+            "commandWindows": "& (Join-Path $env:PLUGIN_ROOT 'hooks/stamp-prompt-time.ps1')"
+          }
+        ]
+      }
+    ]
+  }
+}

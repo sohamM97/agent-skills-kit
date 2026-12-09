@@ -1,0 +1,14 @@
+{
+  "name": "agent-skills-kit",
+  "description": "Reusable skills for AI coding assistants.",
+  "author": {
+    "name": "Soham Marik"
+  },
+  "repository": "https://github.com/sohamM97/agent-skills-kit",
+  "skills": "./skills/",
+  "hooks": "./hooks/codex.json",
+  "interface": {
+    "displayName": "Agent Skills Kit",
+    "shortDescription": "Reusable skills for AI coding assistants"
+  }
+}

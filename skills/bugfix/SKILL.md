@@ -1,7 +1,6 @@
 ---
 name: bugfix
 description: Create a Bugfix Branch. Use when the user wants to fix a bug or create a bugfix branch.
-argument-hint: [short-name] [worktree]
 ---
 
 # Create a Bugfix Branch
@@ -11,13 +10,12 @@ Create a `bugfix/<name>` branch from an up-to-date base branch.
 ## How this works
 
 The branch-creation mechanics — base-branch selection, the workflow steps, and worktree
-mode — live in the **`branch` skill**, which this skill shares with `/feature`. Invoke it
-with the Skill tool (`branch`) and follow its instructions, with these overrides:
+mode — live in the **`branch` skill**, which this skill shares with `feature`. In Claude Code, invoke `branch` by name with the Skill tool. In Codex, read the [branch skill](../branch/SKILL.md). Follow its instructions, with these overrides:
 
 - **Prefix is pinned to `bugfix/`** — skip its "Choose the prefix" section and don't
   suggest alternatives. The branch is `bugfix/<name>`, kebab-case (e.g.
   `bugfix/stale-parent-data`, not `bugfix/staleParentData`).
-- Skip its advice about redirecting to `/feature` or `/bugfix` — you're already here.
+- Skip its advice about redirecting to `feature` or `bugfix` — you're already here.
 - Apply the **Arguments** and **Rules** below in place of the generic equivalents.
 
 ## Arguments
@@ -26,7 +24,7 @@ The user may provide a short bugfix name (e.g. `stale-parent-data`). If not prov
 
 They may instead point at a **Jira issue** — a `/browse/` URL or a bare key such as `AELIS-1798`. Then follow the `branch` skill's **When the work is a Jira issue** section: read the issue, and name the branch `bugfix/<ISSUE-KEY>-<short-paraphrase>`, e.g. `bugfix/AELIS-1798-conv-dialog-state-undefined`. The `bugfix/` prefix still applies, and the issue key keeps its capitals.
 
-They may also pass **`worktree`** (anywhere in the arguments, e.g. `/bugfix stale-parent-data worktree`, or phrased as "in a worktree") to do the work in a separate git worktree instead of switching the current checkout. It is optional and **off by default** — if it isn't mentioned, create the branch in place as usual and don't ask about it. When it is given, strip the word from the bugfix name and follow the `branch` skill's **Worktree mode**.
+They may also pass **`worktree`** (anywhere in the arguments, e.g. `stale-parent-data worktree`, or phrased as "in a worktree") to do the work in a separate git worktree instead of switching the current checkout. It is optional and **off by default** — if it isn't mentioned, create the branch in place as usual and don't ask about it. When it is given, strip the word from the bugfix name and follow the `branch` skill's **Worktree mode**.
 
 ## Rules
 

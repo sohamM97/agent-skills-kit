@@ -1,7 +1,6 @@
 ---
 name: commit
-description: Commit and Push
-argument-hint: "[wip]"
+description: Commit staged or unstaged changes and push when the user asks to commit and push.
 ---
 
 # Commit and Push
@@ -14,7 +13,7 @@ Commit all current uncommitted changes and push to the remote.
 2. Run `git log --oneline -3` to match the repo's commit message style.
 3. Stage all relevant changed files by name (do NOT use `git add -A` or `git add .`).
 4. Write a concise commit message summarizing the changes — focus on "why" not "what".
-5. Commit using a HEREDOC for the message.
+5. Commit using `git commit -m` for a single-line message or `git commit -F <message-file>` for a multi-line message.
 6. Push to the current branch's remote.
 7. Report the commit hash and branch.
 
